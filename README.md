@@ -155,6 +155,30 @@ Use your PC's AI from your phone on the couch:
 
 > If pages don't load, check that Windows Firewall allows port `3333`.
 
+
+## Private SSD Packaging
+
+This local hardened branch includes packaging helpers for copying PortableLM to one or more SSDs while keeping runtime tokens, logs, and chat history out of the package.
+
+```bash
+bash Packaging/make-portable-bundle.sh
+bash Packaging/deploy-to-ssds.sh /Volumes/SSD1 /Volumes/SSD2
+```
+
+The packaged private launch path uses `portablelm.env` with:
+
+```bash
+PORTABLELM_OLLAMA_HOST=http://hp-inf:11434
+```
+
+Run from an SSD with:
+
+```bash
+bash Packaging/start-portablelm-private.sh
+```
+
+See `Packaging/README-SSD.md` for the full operator handoff.
+
 ---
 
 ## Troubleshooting
