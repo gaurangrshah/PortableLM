@@ -11,3 +11,6 @@ Shared/logs/
 .DS_Store
 Thumbs.db
 __pycache__/
+
+# Local PortableLM runtime token/log files
+.portablelm-runtime/
