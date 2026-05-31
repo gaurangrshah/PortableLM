@@ -62,6 +62,23 @@ def test_static_server_serves_files_inside_shared(tmp_path, monkeypatch):
     assert handler.wfile.getvalue() == b"safe asset"
 
 
+
+
+def test_external_ollama_host_can_be_configured(monkeypatch):
+    monkeypatch.setenv("PORTABLELM_OLLAMA_HOST", "http://hp-inf:11434/")
+    chat_server = load_chat_server()
+
+    assert chat_server.OLLAMA_HOST == "http://hp-inf:11434"
+    assert chat_server._is_managed_ollama_host() is False
+
+
+def test_default_ollama_host_is_locally_managed(monkeypatch):
+    monkeypatch.delenv("PORTABLELM_OLLAMA_HOST", raising=False)
+    chat_server = load_chat_server()
+
+    assert chat_server.OLLAMA_HOST == "http://127.0.0.1:11434"
+    assert chat_server._is_managed_ollama_host() is True
+
 def test_default_bind_host_is_loopback():
     chat_server = load_chat_server()
 

@@ -78,10 +78,17 @@ except ImportError:
 
 # ── Configuration ──────────────────────────────────────────────
 CHAT_SERVER_PORT = 3333
-OLLAMA_HOST = "http://127.0.0.1:11434"
+DEFAULT_OLLAMA_HOST = "http://127.0.0.1:11434"
+OLLAMA_HOST = os.environ.get("PORTABLELM_OLLAMA_HOST", DEFAULT_OLLAMA_HOST).rstrip("/")
 LLAMA_CPP_MODE = "--llama-cpp" in sys.argv
-if LLAMA_CPP_MODE:
+if LLAMA_CPP_MODE and "PORTABLELM_OLLAMA_HOST" not in os.environ:
     OLLAMA_HOST = "http://127.0.0.1:8080"
+
+def _is_managed_ollama_host():
+    """Return True when PortableLM should manage the Ollama process locally."""
+    parsed = urlparse(OLLAMA_HOST)
+    host = (parsed.hostname or "").lower()
+    return host in ("", "localhost", "127.0.0.1", "::1")
 
 # Always resolve paths relative to THIS script's location (the USB drive)
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -436,6 +443,8 @@ def _is_ollama_running():
 
 def _kill_ollama():
     """Stop any running Ollama process. Platform-specific."""
+    if not _is_managed_ollama_host():
+        return
     plat = platform.system()
     try:
         if plat == "Windows":
@@ -467,7 +476,9 @@ def _kill_ollama():
         time.sleep(0.5)
 
 def _start_ollama():
-    """Start Ollama in the background if binary exists."""
+    """Start Ollama in the background if binary exists and locally managed."""
+    if not _is_managed_ollama_host():
+        return False
     if not OLLAMA_BIN or not os.path.isfile(OLLAMA_BIN):
         return False
     try:
@@ -1146,6 +1157,13 @@ class ChatHandler(http.server.BaseHTTPRequestHandler):
     def _stop_ollama_endpoint(self):
         """Stop the Ollama chat engine to free RAM for image generation."""
         request_context = self._build_request_context("/api/stop-ollama")
+        if not _is_managed_ollama_host():
+            self.send_response(409)
+            self.send_header("Content-Type", "application/json")
+            self._cors_headers()
+            self.end_headers()
+            self.wfile.write(json.dumps({"error": "External Ollama host is configured; manage it outside PortableLM."}).encode())
+            return
         try:
             _kill_ollama()
             _log_event(logging.INFO, "Ollama engine stopped by user", request_context=request_context)
@@ -1164,6 +1182,13 @@ class ChatHandler(http.server.BaseHTTPRequestHandler):
     def _start_ollama_endpoint(self):
         """Restart the Ollama chat engine."""
         request_context = self._build_request_context("/api/start-ollama")
+        if not _is_managed_ollama_host():
+            self.send_response(409)
+            self.send_header("Content-Type", "application/json")
+            self._cors_headers()
+            self.end_headers()
+            self.wfile.write(json.dumps({"error": "External Ollama host is configured; manage it outside PortableLM."}).encode())
+            return
         try:
             if _is_ollama_running():
                 self.send_response(200)
