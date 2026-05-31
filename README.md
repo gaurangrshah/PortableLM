@@ -135,6 +135,14 @@ For safety, the chat server binds to localhost by default. Only enable LAN/mobil
 
 The chat server generates a per-run access token and prints URLs with `?access_token=...`. Use the printed URL instead of typing a bare `http://host:3333` address; API, chat-history, engine-control, image-generation, and Ollama proxy endpoints reject requests without the token.
 
+By default, PortableLM proxies to a locally managed Ollama engine at `http://127.0.0.1:11434`. To use an approved private Ollama host instead, set `PORTABLELM_OLLAMA_HOST`, for example:
+
+```bash
+PORTABLELM_OLLAMA_HOST=http://hp-inf:11434 python3 Shared/chat_server.py
+```
+
+When `PORTABLELM_OLLAMA_HOST` points away from loopback, PortableLM treats the engine as externally managed: model listing and chat proxying still work, but the UI's engine start/stop controls will not start or kill that external service.
+
 Use your PC's AI from your phone on the couch:
 
 1. PC running the start script with explicit LAN mode + phone on same WiFi.
