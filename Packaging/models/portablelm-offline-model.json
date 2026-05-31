@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "scope": "PortableLM offline GGUF only",
+  "model_name": "gemma4-e2b-it-q4_k_m",
+  "display_name": "Unsloth Gemma 4 E2B IT Q4_K_M",
+  "repo": "unsloth/gemma-4-E2B-it-GGUF",
+  "filename": "gemma-4-E2B-it-Q4_K_M.gguf",
+  "url": "https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/resolve/main/gemma-4-E2B-it-Q4_K_M.gguf",
+  "sha256": "9378bc471710229ef165709b62e34bfb62231420ddaf6d729e727305b5b8672d",
+  "size_bytes": 3106736256,
+  "license": "Apache-2.0",
+  "gated": false,
+  "llama_cpp": {
+    "release": "b9442",
+    "macos_arm64_asset": "llama-b9442-bin-macos-arm64.tar.gz",
+    "macos_arm64_url": "https://github.com/ggml-org/llama.cpp/releases/download/b9442/llama-b9442-bin-macos-arm64.tar.gz",
+    "macos_arm64_sha256": "04ff41f0a5e0252224113a5be70062fadf7cfb89d90ee6b19e7dce72df47ad3f"
+  }
+}

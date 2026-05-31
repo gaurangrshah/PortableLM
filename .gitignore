@@ -23,3 +23,7 @@ dist/
 .portable-stack-runtime/
 open-webui-data/
 openwebui.env
+
+# Portable offline GGUF assets (downloaded; bundle may include them, git must not)
+Models/gguf/*.gguf
+Shared/bin/llama.cpp/
