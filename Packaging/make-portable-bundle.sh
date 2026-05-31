@@ -4,7 +4,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 STAMP="$(date +%Y%m%d-%H%M%S)"
-NAME="PortableLM-private-gemma-${STAMP}"
+NAME="PrivateGemma-PortableLM-OpenWebUI-${STAMP}"
 DIST_DIR="$ROOT_DIR/dist"
 STAGE_PARENT="$DIST_DIR/stage"
 STAGE="$STAGE_PARENT/$NAME"
@@ -14,6 +14,7 @@ rm -rf "$STAGE_PARENT"
 mkdir -p "$STAGE_PARENT" "$DIST_DIR"
 
 rsync -a \
+  --exclude '.git' \
   --exclude '.git/' \
   --exclude '.pytest_cache/' \
   --exclude '__pycache__/' \
@@ -21,15 +22,20 @@ rsync -a \
   --exclude 'Shared/chat_data/' \
   --exclude 'Shared/logs/' \
   --exclude 'Shared/.ollama-runtime/' \
+  --exclude '.openwebui-runtime/' \
+  --exclude '.portable-stack-runtime/' \
+  --exclude 'open-webui-data/' \
+  --exclude 'openwebui.env' \
   --exclude 'dist/' \
   "$ROOT_DIR/" "$STAGE/"
 
 cp "$ROOT_DIR/Packaging/portablelm.env.example" "$STAGE/portablelm.env"
-chmod 600 "$STAGE/portablelm.env" || true
-chmod +x "$STAGE/Packaging/start-portablelm-private.sh" "$STAGE/Packaging/deploy-to-ssds.sh" "$STAGE/Packaging/make-portable-bundle.sh" 2>/dev/null || true
+cp "$ROOT_DIR/Packaging/openwebui.env.example" "$STAGE/openwebui.env"
+chmod 600 "$STAGE/portablelm.env" "$STAGE/openwebui.env" || true
+chmod +x "$STAGE"/Packaging/*.sh 2>/dev/null || true
 
-# Ensure runtime dirs exist but contain no local chat/log/token state.
-mkdir -p "$STAGE/Shared/chat_data" "$STAGE/Shared/logs"
+# Ensure runtime dirs exist but contain no local chat/log/token/account state.
+mkdir -p "$STAGE/Shared/chat_data" "$STAGE/Shared/logs" "$STAGE/open-webui-data"
 
 ( cd "$STAGE_PARENT" && tar -czf "$ARCHIVE" "$NAME" )
 

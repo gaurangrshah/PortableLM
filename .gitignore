@@ -17,3 +17,9 @@ __pycache__/
 
 # Local package output
 dist/
+
+# Open WebUI portable runtime/data
+.openwebui-runtime/
+.portable-stack-runtime/
+open-webui-data/
+openwebui.env
