@@ -77,7 +77,12 @@ echo "  log: $LLAMA_LOG"
 echo $! > "$LLAMA_PID_FILE"
 
 ready=0
-for _ in $(seq 1 90); do
+# Model load can exceed 90s when running from a slow USB/external drive (a 3GB
+# GGUF off USB takes ~90s on Apple Silicon, right at the old deadline — when it
+# crossed, this script exited and chat_server.py/the UI never started). Allow
+# generous headroom; override with PORTABLELM_READY_TIMEOUT (seconds).
+READY_TIMEOUT="${PORTABLELM_READY_TIMEOUT:-300}"
+for _ in $(seq 1 "$READY_TIMEOUT"); do
   if curl -fsS --max-time 2 "http://$LLAMA_HOST:$LLAMA_PORT/health" >/dev/null 2>&1 || \
      curl -fsS --max-time 2 "http://$LLAMA_HOST:$LLAMA_PORT/v1/models" >/dev/null 2>&1; then
     ready=1
